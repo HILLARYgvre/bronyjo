@@ -13,6 +13,8 @@ export interface MenuItem {
   tags: string[];
   imageUrl: string;
   imageAlt: string;
+  inStock: boolean;
+  sortOrder: number;
 }
 
 export interface ArticleItem {
@@ -53,7 +55,7 @@ export const STORE_INFO = {
   hoursFooterSunday: 'Minggu: 10:00 – 19:00 WITA',
   instagram: '@brony.jo.manado',
   logoUrl:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuCe_igS1oz7l-4dC2fUcMAEx0UXqEcYrbfzmU3ydy-hY6iDCErrZFnpz7llYGapG62uGwPwunsvbqv3464X54BCE6c1t_xA3XOHmXrq0zigdKGeapYU1yDrWwg0a25DSpmbMr0m1kjvAX8zbhbOoO_quDdjp0u8IIFhMmAVJXKLqhp_KpReXBAo2ojL8d85V8xcFdxj-ACuJx-OwIxWMMrXfYncx0lcWbNnC21QItk',
+    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTedfTCmfUP7aaa2FXC9P4a_z9-HtZiECjh2_UwSlLJiQ&s',
   heroImageUrl:
     'https://lh3.googleusercontent.com/aida-public/AB6AXuDCwh_cDL-HZUu8faHa-EdQwEr5oVSISeilCyOQ4yr8SKDJWfz9yvJ4L2HBgSvXAFVZtniQo4JS97FUurue2E8Xkn6YG8qkZoXMHlwGBLEB12hDE6OyMdK70bN4K-gCJElhcDczW_KN7Os-5-Vtd2nCnBOBDWLJAh6ru8x14cfFHiNwk2O7FnHu8bmcqKJvZjG4_BtAhFhfjIdGYVqM9tEbg3rEEMtYwgAo6t8dpMo',
   heroImageAlt:
@@ -80,7 +82,7 @@ export function formatRupiah(amount: number): string {
 }
 
 export const MENU_CATEGORIES: { id: MenuCategory; label: string }[] = [
-  { id: 'all', label: 'Semua Koleksi (6)' },
+  { id: 'all', label: 'Semua Koleksi' },
   { id: 'brownies', label: 'Fudgy Brownies' },
   { id: 'cookies', label: 'Soft Cookies' },
   { id: 'cheesecake', label: 'Burnt Cheesecake' },
@@ -104,6 +106,8 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuB4f61iJo8G5VK229nqBXx0KI_wIqx3IsWFBG0ITngyHpJvzSVkDHNrh6d0SB_1ofBLfuBa01DZnkP_EaVXjwJim4IuuSqFiqikkCVnpQW8v6VoLvTAxvBzlovTPJBpcKPyMRgWnnmMK7npxBLLtmhJ7wM9BfdMNliHKwkHfx7WuEEwD9AiZcd6yk7K4-L4OL8yuH2L7aie9BKjUF62WC3EV8pIe8Qa6FlClB82eDk',
     imageAlt:
       'Gourmet artisanal Belgian chocolate fudgy brownies with paper-thin shiny crinkly crust cut into perfect square bar',
+    inStock: true,
+    sortOrder: 1,
   },
   {
     id: 'biscoff-brownies',
@@ -121,6 +125,8 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDHNwYLJSckewaWg2k10LGKSf4toTf6krsHjHybhOWT6q6tUSPck7y557_ZFY6NQEKytC7twMw7f9uxJgRKX0vlf91IYfStshRfxfe4Pv60MCEGR9Y9CM1oRLBXzVbiyUwH5fnEw-sAI20nR-OSiLFFzexmDUdCENccC2cim3uojqbVivEX3Yn0KjusN2WwC7Pq5cC_m2V_U7jzhbS-nhg6chPns96SZF5KaGNhZyw',
     imageAlt:
       'Rich fudgy chocolate brownie topped with thick golden salted caramel drizzle and crushed Lotus Biscoff speculoos cookies',
+    inStock: true,
+    sortOrder: 2,
   },
   {
     id: 'burnt-cheesecake',
@@ -138,6 +144,8 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDcIdTdeVnzJr-vgm9xjCfJC9_UkzBHMxxWp2-St3zpGXx6VWsbmsp8PCnLkWCQ8NurB2okfLrrEUUgj75y8IJs7uaAsaVvZygsRDhXZlYYm7o_YdfYh_Gm2X_54LLwf9ln-D4QoGwPsYwxrfECCdyju-8XWB2kzzDPYJ1hBDgb9E9vgTr3hp0mbcuuXY-n-LeFegGmROrkx0KZk9izRkn6_f2e6jcdwe2P5CgN4AA',
     imageAlt:
       'Basque burnt cheesecake with dark deeply caramelized top surface and an oozing creamy custard soft center',
+    inStock: true,
+    sortOrder: 3,
   },
   {
     id: 'nyc-chunky-cookie',
@@ -155,6 +163,8 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAB-HQIyXu5J7C7qcYpQXVcx-pNBe-mSgYRb0xCnTe8-XyeZsV1Z5ibm0kbtjnELVENrVtuAh4TsVE8JnANbPx-qjmMty9JpoAGX24-vW3z8gJGEiRJQx6Q1FPHS4vVthGqXPB4xZKS-AoXh2LinXB2Bv2lANJ6VpfgOBFHImfgA-muE7F9cx0ztFDWy95amrrcM0Uv3TTQRuDAYN0mvVJRbTR-HCg35zXKo8M2_70',
     imageAlt:
       'Giant thick New York style soft cookie broken in half showing melted molten dark chocolate pools inside and toasted walnut pieces',
+    inStock: true,
+    sortOrder: 4,
   },
   {
     id: 'red-velvet-cookie',
@@ -172,6 +182,8 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuBmsgXCvHvrG1lD6i8OxiYE6P2AQYueKbc1-a4_D9Pj8UpPAQygKbzuzFqwEVkBvfoKlZmKArxUE6TMNWdZyh2qxP5YYFlFAPgheOaUWFAyD4pZdFyzlhh3N2HYdQKaUFF324TfMCyaKJsZz-L9Z4l9x4x9XVjJd_ty1DF5GqE5htOdhRChXLInYbJBixnKHIUcj01CfiCDRj6JnOvIwxkMbiKa_jxAI8X8y6KhY1s',
     imageAlt:
       'Deep ruby red velvet soft cookie stuffed with rich molten tangy white cream cheese filling melting out from the center',
+    inStock: true,
+    sortOrder: 5,
   },
   {
     id: 'triple-choc-hamper',
@@ -189,6 +201,8 @@ export const MENU_ITEMS: MenuItem[] = [
       'https://lh3.googleusercontent.com/aida-public/AB6AXuBfZPX1sesU64nWyuY4sgC_dGCFPsWtPHnP0K-st-AYt2WdBNrVRSJzk1suuifsxiqw_trM6PkXnySp8OR7i3c3MRWFPlr3KM26cKvRlc7e5K2S_EaazHkBSUfFGiDU8fxdrlKAyw02k7c8tHK1cOXoXTVPZMy7JL_zbgqsFPMZ-nMy0QNGq0pF6fuQHZwmgljoEW82XcKoU70IeX_A9npw0Y1tHi7NgyBb65Gs9tw',
     imageAlt:
       'Luxury terracotta gift hamper box featuring assorted artisan fudgy brownies tied with silk ribbon and custom greeting card',
+    inStock: true,
+    sortOrder: 6,
   },
 ];
 

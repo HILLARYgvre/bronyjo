@@ -203,6 +203,7 @@ export function ArticlesSection() {
           onClick={() => setActiveArticle(null)}
         >
           <div
+            data-lenis-prevent
             className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-surface-container-lowest shadow-2xl border border-outline-variant/40"
             onClick={(e) => e.stopPropagation()}
           >

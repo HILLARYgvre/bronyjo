@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { MessageCircle, Menu, X, ShoppingBag, Sun, Moon } from 'lucide-react';
+import {
+  MessageCircle,
+  Menu,
+  X,
+  ShoppingBag,
+  Sun,
+  Moon,
+  ShieldCheck,
+} from 'lucide-react';
 import { STORE_INFO, buildWhatsAppUrl } from '../data/bronyjoData';
 import { ResilientImage } from './ResilientImage';
 import type { ThemeMode } from '../App';
@@ -9,6 +17,8 @@ interface HeaderProps {
   onOpenOrderDrawer: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  onOpenAdminModal: () => void;
+  isAdminSignedIn: boolean;
 }
 
 const NAV_LINKS = [
@@ -23,6 +33,8 @@ export function Header({
   onOpenOrderDrawer,
   theme,
   onToggleTheme,
+  onOpenAdminModal,
+  isAdminSignedIn,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isDark = theme === 'dark';
@@ -35,28 +47,45 @@ export function Header({
     <header className="relative md:sticky md:top-0 w-full z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant/40 shadow-sm transition-colors duration-200">
       <div className="h-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 h-full flex items-center justify-between gap-4 lg:gap-8">
-          {/* Brand Lockup */}
-          <a
-            href="#top"
-            className="flex items-center gap-3 group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
-          >
-            <div className="h-9 w-9 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+          {/* Brand Lockup (Logo opens Admin Login / Panel) */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenAdminModal}
+              aria-label="Masuk atau kelola panel admin BRONY.JO"
+              title={
+                isAdminSignedIn
+                  ? 'Panel Admin BRONY.JO (Terverifikasi)'
+                  : 'Klik logo untuk Login Admin'
+              }
+              className="h-10 w-10 rounded-xl overflow-hidden shrink-0 bg-surface-container-low border border-outline-variant/40 shadow-xs hover:ring-2 hover:ring-accent transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
               <ResilientImage
                 src={STORE_INFO.logoUrl}
-                alt="Bronyjo Logo"
-                className="h-9 w-9 object-contain transition-transform duration-300 group-hover:scale-105"
+                alt="Bronyjo Logo - Login Admin"
+                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                 fallbackLabel="BJ"
               />
-            </div>
-            <div className="flex flex-col text-left">
-              <span className="font-serif font-bold text-[20px] tracking-tight text-accent leading-tight transition-colors whitespace-nowrap">
-                {STORE_INFO.brandName}
+            </button>
+
+            <a
+              href="#top"
+              className="flex flex-col text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+            >
+              <span className="inline-flex items-center gap-1.5 font-serif font-bold text-[20px] tracking-tight text-accent leading-tight transition-colors whitespace-nowrap">
+                <span>{STORE_INFO.brandName}</span>
+                {isAdminSignedIn && (
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-primary-fixed text-[#3a0b00] font-sans text-[9px] font-bold uppercase tracking-wider">
+                    <ShieldCheck className="w-2.5 h-2.5" aria-hidden="true" />
+                    Admin
+                  </span>
+                )}
               </span>
               <span className="text-[9px] tracking-[0.22em] uppercase text-secondary-ink font-semibold whitespace-nowrap">
                 {STORE_INFO.tagline}
               </span>
-            </div>
-          </a>
+            </a>
+          </div>
 
           {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center gap-7 lg:gap-8" aria-label="Navigasi utama">

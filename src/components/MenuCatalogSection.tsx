@@ -12,10 +12,10 @@ import {
   ChevronDown,
   Copy,
   Check,
+  PackageX,
 } from 'lucide-react';
 import {
   MENU_CATEGORIES,
-  MENU_ITEMS,
   MenuCategory,
   MenuItem,
   buildWhatsAppUrl,
@@ -29,6 +29,7 @@ export interface OrderCartItem {
 }
 
 interface MenuCatalogSectionProps {
+  menuItems: MenuItem[];
   cart: Record<string, number>;
   onAddToOrder: (item: MenuItem) => void;
   onUpdateQty: (itemId: string, delta: number) => void;
@@ -55,6 +56,7 @@ function getBadgeStyle(variant: MenuItem['badgeVariant']): string {
 }
 
 export function MenuCatalogSection({
+  menuItems,
   cart,
   onAddToOrder,
   onUpdateQty,
@@ -82,17 +84,24 @@ export function MenuCatalogSection({
     return () => window.clearTimeout(timer);
   }, [selectedCategory]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [menuItems.length]);
+
   const filteredItems =
     selectedCategory === 'all'
-      ? MENU_ITEMS
-      : MENU_ITEMS.filter((item) => item.category === selectedCategory);
+      ? menuItems
+      : menuItems.filter((item) => item.category === selectedCategory);
 
-  const cartEntries: OrderCartItem[] = MENU_ITEMS.filter(
-    (item) => (cart[item.id] ?? 0) > 0
-  ).map((item) => ({
-    item,
-    qty: cart[item.id],
-  }));
+  const cartEntries: OrderCartItem[] = menuItems
+    .filter((item) => item.inStock && (cart[item.id] ?? 0) > 0)
+    .map((item) => ({
+      item,
+      qty: cart[item.id],
+    }));
 
   const totalCount = cartEntries.reduce((sum, entry) => sum + entry.qty, 0);
   const totalPrice = cartEntries.reduce(
@@ -177,6 +186,8 @@ export function MenuCatalogSection({
         >
           {MENU_CATEGORIES.map((category) => {
             const isActive = selectedCategory === category.id;
+            const countLabel =
+              category.id === 'all' ? ` (${menuItems.length})` : '';
             return (
               <button
                 key={category.id}
@@ -191,6 +202,7 @@ export function MenuCatalogSection({
                 }`}
               >
                 {category.label}
+                {countLabel}
               </button>
             );
           })}
@@ -199,13 +211,16 @@ export function MenuCatalogSection({
         {/* Catalog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredItems.map((item, index) => {
-            const qty = cart[item.id] ?? 0;
+            const qty = item.inStock ? (cart[item.id] ?? 0) : 0;
+            const isOutOfStock = !item.inStock;
             return (
               <InteractiveCard
                 key={`${selectedCategory}-${item.id}`}
                 index={index}
                 animateOnMount={hasFilteredOnce}
-                className="rounded-2xl bg-surface-container-lowest dark:border dark:border-outline-variant/30 p-4 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col justify-between"
+                className={`rounded-2xl bg-surface-container-lowest dark:border dark:border-outline-variant/30 p-4 shadow-sm transition-shadow duration-300 flex flex-col justify-between ${
+                  isOutOfStock ? 'opacity-90' : 'hover:shadow-xl'
+                }`}
               >
                 <div>
                   {/* Image container */}
@@ -213,16 +228,29 @@ export function MenuCatalogSection({
                     <ResilientImage
                       src={item.imageUrl}
                       alt={item.imageAlt}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={`w-full h-full object-cover transition-transform duration-500 ${
+                        isOutOfStock
+                          ? 'grayscale opacity-65'
+                          : 'group-hover:scale-105'
+                      }`}
                       fallbackLabel={item.name}
                     />
                     <div
-                      className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] tracking-wider uppercase font-bold shadow ${getBadgeStyle(
-                        item.badgeVariant
-                      )}`}
+                      className={`absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] tracking-wider uppercase font-bold shadow ${
+                        isOutOfStock
+                          ? 'bg-error-container text-on-error-container'
+                          : getBadgeStyle(item.badgeVariant)
+                      }`}
                     >
-                      {item.badge}
+                      {isOutOfStock ? 'Habis Stok' : item.badge}
                     </div>
+                    {isOutOfStock && (
+                      <div className="absolute inset-0 bg-black/35 flex items-center justify-center pointer-events-none">
+                        <span className="px-4 py-1.5 rounded-full bg-surface/95 text-error font-bold text-xs uppercase tracking-widest shadow-lg border border-error/30">
+                          Stok Sedang Habis
+                        </span>
+                      </div>
+                    )}
                     <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-surface/95 backdrop-blur-sm text-on-surface text-[11px] font-semibold border border-outline-variant/20">
                       {item.sizeLabel}
                     </div>
@@ -264,7 +292,17 @@ export function MenuCatalogSection({
                     </span>
                   </div>
 
-                  {qty === 0 ? (
+                  {isOutOfStock ? (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container text-on-surface-variant border border-outline-variant/40 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-not-allowed opacity-75"
+                    >
+                      <PackageX className="w-4 h-4" aria-hidden="true" />
+                      <span>Stok Habis</span>
+                    </button>
+                  ) : qty === 0 ? (
                     <button
                       type="button"
                       onClick={() => onAddToOrder(item)}

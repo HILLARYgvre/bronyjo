@@ -494,7 +494,8 @@ export function HamperReservationSection() {
           onClick={() => setSubmittedData(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 sm:p-7 shadow-2xl border border-outline-variant/40 space-y-4"
+            data-lenis-prevent
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-surface-container-lowest p-6 sm:p-7 shadow-2xl border border-outline-variant/40 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 border-b border-surface-container-high pb-3">

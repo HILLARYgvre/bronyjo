@@ -107,7 +107,7 @@
     padding: 0;
     background-color: var(--color-surface);
     color: var(--color-on-surface);
-    overscroll-behavior: none;
+    overscroll-behavior-x: none;
     transition: background-color 200ms ease, color 200ms ease;
   }
 }

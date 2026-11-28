@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CakeSlice } from 'lucide-react';
 
 interface ResilientImageProps {
@@ -6,6 +6,14 @@ interface ResilientImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+}
+
+function isSafeImageSrc(src: string): boolean {
+  if (!src) return false;
+  if (/^https:\/\//i.test(src) || src.startsWith('/')) {
+    return true;
+  }
+  return /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(src);
 }
 
 export function ResilientImage({
@@ -16,7 +24,13 @@ export function ResilientImage({
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
 
-  if (hasError || !src) {
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  const safeSrc = isSafeImageSrc(src) ? src : '';
+
+  if (hasError || !safeSrc) {
     return (
       <div
         role="img"
@@ -35,7 +49,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={safeSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"

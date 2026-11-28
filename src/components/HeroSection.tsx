@@ -10,7 +10,7 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative w-full overflow-hidden bg-surface py-10 lg:py-24"
+      className="relative w-full overflow-x-clip bg-surface py-10 lg:py-24"
     >
       {/* Ambient Warm Glow Background */}
       <div

@@ -5,10 +5,14 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function useGsapScrollAnimations() {
+export function useGsapScrollAnimations(enabled = true) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,12 +25,13 @@ export function useGsapScrollAnimations() {
     const prevScrollBehavior = document.documentElement.style.scrollBehavior;
     document.documentElement.style.scrollBehavior = 'auto';
 
-    // Initialize Lenis smooth scrolling
+    // Initialize Lenis smooth scrolling with responsive damping
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 1.1,
+      touchMultiplier: 1.2,
     });
     lenisRef.current = lenis;
 
@@ -197,7 +202,7 @@ export function useGsapScrollAnimations() {
       lenisRef.current = null;
       document.documentElement.style.scrollBehavior = prevScrollBehavior;
     };
-  }, []);
+  }, [enabled]);
 
   const scrollToElement = (element: HTMLElement, offset = -80) => {
     if (lenisRef.current) {

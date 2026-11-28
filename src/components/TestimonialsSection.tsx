@@ -6,7 +6,7 @@ export function TestimonialsSection() {
   return (
     <section
       data-gsap-section
-      className="w-full bg-primary dark:bg-surface-container-low text-white dark:text-on-surface dark:border-y dark:border-outline-variant/30 py-12 lg:py-16 overflow-hidden relative"
+      className="w-full bg-primary dark:bg-surface-container-low text-white dark:text-on-surface dark:border-y dark:border-outline-variant/30 py-12 lg:py-16 overflow-x-clip relative"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
