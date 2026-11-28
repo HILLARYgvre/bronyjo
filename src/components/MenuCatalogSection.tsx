@@ -12,14 +12,12 @@ import {
   ChevronDown,
   Copy,
   Check,
-  FileDown,
 } from 'lucide-react';
 import {
   MENU_CATEGORIES,
   MENU_ITEMS,
   MenuCategory,
   MenuItem,
-  STORE_INFO,
   buildWhatsAppUrl,
   formatRupiah,
 } from '../data/bronyjoData';
@@ -137,49 +135,38 @@ export function MenuCatalogSection({
       className="w-full bg-surface py-12 lg:py-24"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col space-y-10">
-        {/* Section Title & Pricelist Action */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2 max-w-xl">
-            <div className="overflow-hidden">
-              <span
-                data-gsap-line
-                className="text-[13px] tracking-[0.14em] text-tertiary-ink font-bold uppercase block"
-              >
-                Koleksi Mahakarya Panggang
-              </span>
-            </div>
-            <div className="overflow-hidden">
-              <h2
-                data-gsap-line
-                className="font-serif text-[32px] leading-[40px] lg:text-[40px] lg:leading-[48px] tracking-[-0.01em] text-accent font-semibold [text-wrap:balance]"
-              >
-                Katalog Menu &amp; Pilihan Rasa
-              </h2>
-            </div>
-            <div
-              data-gsap-rule
-              aria-hidden="true"
-              className="h-px w-24 bg-gradient-to-r from-accent to-transparent"
-            />
-            <div className="overflow-hidden">
-              <p
-                data-gsap-line
-                className="text-[14px] leading-[22px] text-on-surface-variant"
-              >
-                Dibuat harian dalam jumlah terbatas (small batches) untuk mempertahankan
-                kelembutan dan aroma autentik.
-              </p>
-            </div>
+        {/* Section Title */}
+        <div className="space-y-2 max-w-xl">
+          <div className="overflow-hidden">
+            <span
+              data-gsap-line
+              className="text-[13px] tracking-[0.14em] text-tertiary-ink font-bold uppercase block"
+            >
+              Koleksi Mahakarya Panggang
+            </span>
           </div>
-          <a
-            href={STORE_INFO.pricelistPdfUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-low text-accent hover:bg-surface-container-high border border-outline-variant/30 text-[13px] font-semibold transition-colors w-fit whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <FileDown className="w-4 h-4" aria-hidden="true" />
-            <span>Unduh Pricelist PDF</span>
-          </a>
+          <div className="overflow-hidden">
+            <h2
+              data-gsap-line
+              className="font-serif text-[32px] leading-[40px] lg:text-[40px] lg:leading-[48px] tracking-[-0.01em] text-accent font-semibold [text-wrap:balance]"
+            >
+              Katalog Menu &amp; Pilihan Rasa
+            </h2>
+          </div>
+          <div
+            data-gsap-rule
+            aria-hidden="true"
+            className="h-px w-24 bg-gradient-to-r from-accent to-transparent"
+          />
+          <div className="overflow-hidden">
+            <p
+              data-gsap-line
+              className="text-[14px] leading-[22px] text-on-surface-variant"
+            >
+              Dibuat harian dalam jumlah terbatas (small batches) untuk mempertahankan
+              kelembutan dan aroma autentik.
+            </p>
+          </div>
         </div>
 
         {/* Filter Tabs Navigation */}

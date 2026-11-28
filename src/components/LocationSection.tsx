@@ -3,7 +3,6 @@ import {
   Clock,
   Phone,
   Navigation,
-  FileText,
   Store,
 } from 'lucide-react';
 import { STORE_INFO, buildWhatsAppUrl } from '../data/bronyjoData';
@@ -116,15 +115,6 @@ export function LocationSection() {
               >
                 <Navigation className="w-4 h-4" aria-hidden="true" />
                 <span>Buka di Google Maps</span>
-              </a>
-              <a
-                href={STORE_INFO.pricelistPdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-surface-container-high text-on-surface border border-outline-variant/30 text-[13px] font-semibold hover:bg-surface-variant transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <FileText className="w-4 h-4" aria-hidden="true" />
-                <span>Unduh Pricelist</span>
               </a>
             </div>
           </div>

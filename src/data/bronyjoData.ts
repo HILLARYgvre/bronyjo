@@ -46,7 +46,6 @@ export const STORE_INFO = {
   whatsappDisplay: '0812-4273-2007',
   whatsappIntlDisplay: '+62 812-4273-2007',
   mapsUrl: 'https://maps.app.goo.gl/SmBuLKVzBNMmSmZe6?g_st=com.google.maps.preview.copy',
-  pricelistPdfUrl: 'https://drive.google.com/file/d/1PTzMBOqz1QfFVW03N_2B6haYo_sh4xKz/view?usp=drivesdk',
   address: 'Jl. Daan Mogot No.34, Paal IV, Kec. Tikala, Kota Manado, Sulawesi Utara 95129',
   hoursOutlet: 'Senin – Sabtu: 09:00 – 20:00 WITA',
   hoursOutletClosed: 'Minggu: Libur Produksi',

@@ -1,4 +1,4 @@
-import { MessageCircle, FileText, ShieldCheck, Phone } from 'lucide-react';
+import { MessageCircle, ShieldCheck, Phone } from 'lucide-react';
 import { STORE_INFO, buildWhatsAppUrl } from '../data/bronyjoData';
 import { ResilientImage } from './ResilientImage';
 
@@ -58,15 +58,6 @@ export function FinalCtaAndFooter() {
             >
               <MessageCircle className="w-5 h-5" aria-hidden="true" />
               <span>Hubungi WhatsApp ({STORE_INFO.whatsappIntlDisplay})</span>
-            </a>
-            <a
-              href={STORE_INFO.pricelistPdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-4 rounded-xl bg-surface-container-highest text-accent border border-outline-variant/30 text-[13px] font-semibold hover:bg-surface-variant transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <FileText className="w-5 h-5" aria-hidden="true" />
-              <span>Buka Katalog PDF</span>
             </a>
           </div>
         </div>
