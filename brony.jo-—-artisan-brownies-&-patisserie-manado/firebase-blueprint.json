@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Artisan bakery menu item displayed in the storefront catalog and managed by the verified store admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier slug matching the document ID."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["brownies", "cookies", "cheesecake", "hampers"],
+          "description": "Menu category slug."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Display title of the pastry."
+        },
+        "orderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Full product name inserted into WhatsApp order messages."
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in Indonesian Rupiah (IDR)."
+        },
+        "sizeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Portion, dimensions, or weight label."
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Short promotional badge shown on the card."
+        },
+        "badgeVariant": {
+          "type": "string",
+          "enum": ["primary", "tertiary", "secondary", "neutral", "pink", "dark-gold"],
+          "description": "Color token variant for the card badge."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Editorial description of ingredients and flavor profile."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 5 short highlight tags (e.g., Pure Butter, Belgian Choc)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "description": "HTTPS image URL or compressed base64 raster data URI (webp/jpeg/png) for the menu item photo."
+        },
+        "imageAlt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Accessible alternative text for the menu item image."
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the item is currently available for ordering by customers."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric ordering priority in the catalog grid."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last server update timestamp."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified admin who last wrote the item."
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "name",
+        "orderName",
+        "price",
+        "sizeLabel",
+        "badge",
+        "badgeVariant",
+        "description",
+        "tags",
+        "imageUrl",
+        "imageAlt",
+        "inStock",
+        "sortOrder",
+        "createdAt",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/menu_items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/MenuItem"
+      },
+      "description": "Public storefront menu catalog items with verified-admin-only stock, description, and item mutations."
+    }
+  }
+}
