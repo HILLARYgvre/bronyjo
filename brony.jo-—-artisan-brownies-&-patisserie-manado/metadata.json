@@ -1,6 +1,0 @@
-{
-  "name": "BRONY.JO — Artisan Brownies & Patisserie Manado",
-  "description": "Haute artisan patisserie di Tikala, Manado. Menghadirkan Classic Shiny-Crust Fudgy Brownies, San Sebastián Basque Burnt Cheesecake, NYC Soft Cookies, dan Hampers Eksklusif.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

@@ -194,7 +194,10 @@ export function MenuCatalogSection({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setSelectedCategory(category.id)}
+                onClick={() => {
+                  setHasFilteredOnce(true);
+                  setSelectedCategory(category.id);
+                }}
                 className={`px-5 py-2.5 rounded-full text-[13px] tracking-[0.04em] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isActive
                     ? 'bg-primary text-on-primary shadow-sm'

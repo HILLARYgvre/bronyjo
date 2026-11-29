@@ -12,11 +12,22 @@ import {
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const databaseId =
+  (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId ||
+  '(default)';
+export const db = getFirestore(app, databaseId);
 export const auth = getAuth(app);
 
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
+export function createGoogleProvider(loginHint?: string): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  const params: Record<string, string> = { prompt: 'select_account' };
+  const cleaned = loginHint?.trim().toLowerCase();
+  if (cleaned) {
+    params.login_hint = cleaned;
+  }
+  provider.setCustomParameters(params);
+  return provider;
+}
 
 export const REGISTERED_ADMIN_EMAIL = 'cyhguin@gmail.com';
 

@@ -1,8 +1,12 @@
 {
+  "projectId": "bronyjomndo",
+  "appId": "1:931006111416:web:07cdc3057d2110e9d7de4d",
   "apiKey": "AIzaSyCgVcfXPV5ghZ0XvCXpotVRTSGqs4cgPQ4",
   "authDomain": "bronyjomndo.firebaseapp.com",
-  "projectId": "bronyjomndo",
+  "firestoreDatabaseId": "ai-studio-bronyjoartisanbr-fbe35163-865a-4bed-99bb-0a0152220068",
   "storageBucket": "bronyjomndo.firebasestorage.app",
   "messagingSenderId": "931006111416",
-  "appId": "1:931006111416:web:05c0d94541635374d7de4d",
-  "measurementId": "G-NW9PW16RVV" }
+  "measurementId": "",
+  "oAuthClientId": "931006111416-889jcnrsiuphqq7oa0oif8q465vjme6s.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

@@ -19,6 +19,7 @@ import {
   Store,
   ImagePlus,
   X,
+  Mail,
 } from 'lucide-react';
 import {
   MenuCategory,
@@ -26,7 +27,6 @@ import {
   STORE_INFO,
   formatRupiah,
 } from '../data/bronyjoData';
-import { REGISTERED_ADMIN_EMAIL } from '../firebase';
 import {
   MenuItemFormInput,
   createMenuItem,
@@ -46,14 +46,45 @@ interface AdminPageProps {
   onBackToStore: () => void;
   user: User | null;
   authLoading: boolean;
+  authSigningIn?: boolean;
+  authError?: string | null;
   isAuthorizedAdmin: boolean;
   menuItems: MenuItem[];
   isDatabaseSynced: boolean;
-  onSignInGoogle: () => Promise<void>;
+  menuSyncError?: string | null;
+  onSignInGoogle: (emailHint?: string) => Promise<void>;
+  onSignInGoogleRedirect?: (emailHint?: string) => Promise<void>;
   onSignOut: () => Promise<void>;
   onNotify: (message: string) => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+}
+
+function formatAdminActionError(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+  if (!raw) return fallback;
+
+  let detail = raw;
+  try {
+    const parsed = JSON.parse(raw) as { error?: string };
+    if (typeof parsed?.error === 'string' && parsed.error) {
+      detail = parsed.error;
+    }
+  } catch {
+    // Not a JSON string
+  }
+
+  const lower = detail.toLowerCase();
+  if (lower.includes('missing or insufficient permissions') || lower.includes('permission-denied')) {
+    return 'Izin database ditolak. Pastikan Anda masuk dengan akun Google admin (cyhguin@gmail.com) yang terverifikasi dan aturan Firestore sudah aktif.';
+  }
+  if (lower.includes('quota exceeded')) {
+    return 'Kuota baca/tulis gratis Firestore hari ini telah tercapai. Silakan coba lagi besok.';
+  }
+  if (lower.includes('client is offline') || lower.includes('network') || lower.includes('unavailable')) {
+    return 'Koneksi ke database Firestore terputus. Periksa koneksi internet Anda lalu muat ulang halaman.';
+  }
+  return detail;
 }
 
 const CATEGORY_OPTIONS: { value: Exclude<MenuCategory, 'all'>; label: string }[] = [
@@ -275,15 +306,20 @@ export function AdminPage({
   onBackToStore,
   user,
   authLoading,
+  authSigningIn = false,
+  authError = null,
   isAuthorizedAdmin,
   menuItems,
   isDatabaseSynced,
+  menuSyncError = null,
   onSignInGoogle,
+  onSignInGoogleRedirect,
   onSignOut,
   onNotify,
   theme,
   onToggleTheme,
 }: AdminPageProps) {
+  const [googleEmailInput, setGoogleEmailInput] = useState('');
   const [activeTab, setActiveTab] = useState<'manage' | 'add'>('manage');
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<EditorFormState>(EMPTY_FORM);
@@ -311,9 +347,7 @@ export function AdminPage({
         onNotify('Katalog awal berhasil disinkronkan ke database.');
       }
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal menyinkronkan katalog awal.'
-      );
+      setErrorMsg(formatAdminActionError(err, 'Gagal menyinkronkan katalog awal.'));
     } finally {
       setBusyKey(null);
     }
@@ -333,9 +367,7 @@ export function AdminPage({
         `${item.name} ditandai ${nextStock ? 'Tersedia' : 'Habis Stok'}.`
       );
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal memperbarui status stok.'
-      );
+      setErrorMsg(formatAdminActionError(err, 'Gagal memperbarui status stok.'));
     } finally {
       setBusyKey(null);
     }
@@ -354,9 +386,7 @@ export function AdminPage({
       setEditingItemId(null);
       onNotify(`Perubahan pada "${editForm.name}" berhasil disimpan.`);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal menyimpan perubahan menu.'
-      );
+      setErrorMsg(formatAdminActionError(err, 'Gagal menyimpan perubahan menu.'));
     } finally {
       setBusyKey(null);
     }
@@ -380,9 +410,7 @@ export function AdminPage({
       setAddForm(EMPTY_FORM);
       setActiveTab('manage');
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal menambahkan menu baru.'
-      );
+      setErrorMsg(formatAdminActionError(err, 'Gagal menambahkan menu baru.'));
     } finally {
       setBusyKey(null);
     }
@@ -403,9 +431,7 @@ export function AdminPage({
       }
       onNotify(`Menu "${item.name}" telah dihapus.`);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal menghapus menu.'
-      );
+      setErrorMsg(formatAdminActionError(err, 'Gagal menghapus menu.'));
     } finally {
       setBusyKey(null);
     }
@@ -427,12 +453,14 @@ export function AdminPage({
             </button>
 
             <div className="hidden sm:flex items-center gap-2.5 min-w-0">
-              <img
-                src={STORE_INFO.logoUrl}
-                alt="Logo BRONY.JO"
-                referrerPolicy="no-referrer"
-                className="w-9 h-9 rounded-xl object-cover border border-outline-variant/30 shrink-0 bg-surface"
-              />
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-outline-variant/30 shrink-0 bg-surface">
+                <ResilientImage
+                  src={STORE_INFO.logoUrl}
+                  alt="Logo BRONY.JO"
+                  className="w-full h-full object-cover"
+                  fallbackLabel="BJ"
+                />
+              </div>
               <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-tertiary-ink block">
                   Portal Pengelola
@@ -491,40 +519,96 @@ export function AdminPage({
             <p className="text-sm font-medium">Memeriksa sesi verifikasi admin...</p>
           </div>
         ) : !user ? (
-          /* Not Signed In View */
-          <div className="max-w-md mx-auto rounded-2xl bg-surface-container-lowest border border-outline-variant/35 p-8 shadow-md text-center space-y-5">
-            <img
-              src={STORE_INFO.logoUrl}
-              alt="Logo BRONY.JO"
-              referrerPolicy="no-referrer"
-              className="w-16 h-16 rounded-2xl object-cover mx-auto border border-outline-variant/30 shadow-sm"
-            />
+          /* Not Signed In View — Type Google Email or Direct Google Sign-In */
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await onSignInGoogle(googleEmailInput);
+            }}
+            className="max-w-md mx-auto rounded-2xl bg-surface-container-lowest border border-outline-variant/35 p-8 shadow-md text-center space-y-5"
+          >
+            <div className="w-16 h-16 rounded-2xl overflow-hidden mx-auto border border-outline-variant/30 shadow-sm bg-surface">
+              <ResilientImage
+                src={STORE_INFO.logoUrl}
+                alt="Logo BRONY.JO"
+                className="w-full h-full object-cover"
+                fallbackLabel="BJ"
+              />
+            </div>
             <div className="space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-widest text-tertiary-ink block">
                 Akses Terproteksi
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-accent">
-                Verifikasi Gmail Admin
+                Login Admin Google
               </h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
-                Masuk dengan akun Gmail yang terdata untuk mengelola stok menu, mengedit deskripsi, dan menambahkan produk baru.
+                Ketik akun Gmail admin Anda atau langsung klik masuk dengan Google. Hanya akun admin terdaftar yang dapat mengelola katalog.
               </p>
             </div>
-            <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant/30 text-xs text-on-surface-variant">
-              Email admin terdata:{' '}
-              <strong className="text-accent font-semibold">
-                {REGISTERED_ADMIN_EMAIL}
-              </strong>
+
+            <div className="text-left space-y-1.5">
+              <label
+                htmlFor="admin-google-email"
+                className="block text-xs font-semibold text-on-surface-variant"
+              >
+                Email Akun Google (opsional)
+              </label>
+              <div className="relative">
+                <Mail
+                  className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="admin-google-email"
+                  type="email"
+                  value={googleEmailInput}
+                  onChange={(e) => setGoogleEmailInput(e.target.value)}
+                  placeholder="nama@gmail.com"
+                  autoComplete="email"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface border border-outline-variant/60 text-on-surface text-sm focus:outline-none focus:border-primary"
+                />
+              </div>
             </div>
+
             <button
-              type="button"
-              onClick={onSignInGoogle}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container shadow-md transition-colors cursor-pointer"
+              type="submit"
+              disabled={authSigningIn}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container shadow-md transition-colors cursor-pointer disabled:opacity-60"
             >
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Verifikasi &amp; Masuk dengan Google</span>
+              {authSigningIn ? (
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>
+                {authSigningIn
+                  ? 'Membuka Verifikasi Google...'
+                  : 'Masuk dengan Akun Google'}
+              </span>
             </button>
-          </div>
+
+            {onSignInGoogleRedirect && (
+              <button
+                type="button"
+                onClick={() => onSignInGoogleRedirect(googleEmailInput)}
+                disabled={authSigningIn}
+                className="w-full text-xs font-medium text-on-surface-variant hover:text-accent underline underline-offset-4 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Pop-up diblokir / buka dari HP? Masuk lewat halaman penuh
+              </button>
+            )}
+
+            {authError && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-error-container text-on-error-container text-xs text-left leading-relaxed flex items-start gap-2"
+              >
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{authError}</span>
+              </div>
+            )}
+          </form>
         ) : !isAuthorizedAdmin ? (
           /* Signed In but NOT Authorized Gmail */
           <div className="max-w-md mx-auto rounded-2xl bg-surface-container-lowest border border-outline-variant/35 p-8 shadow-md text-center space-y-5">
@@ -536,21 +620,22 @@ export function AdminPage({
                 Akses Ditolak
               </h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
-                Email <strong className="text-on-surface">{user.email || 'tidak dikenal'}</strong>{' '}
+                Akun Google{' '}
+                <strong className="text-on-surface">{user.email || 'tidak dikenal'}</strong>{' '}
                 {!user.emailVerified
                   ? 'belum terverifikasi'
-                  : 'tidak terdata sebagai admin BRONY.JO'}.
+                  : 'tidak memiliki izin sebagai admin BRONY.JO'}.
               </p>
               <p className="text-xs text-on-surface-variant">
-                Silakan gunakan Gmail terdata:{' '}
-                <strong className="text-accent">{REGISTERED_ADMIN_EMAIL}</strong>
+                Hanya akun admin terdaftar yang dapat masuk ke halaman ini.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={onSignInGoogle}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
+                onClick={() => onSignInGoogle()}
+                disabled={authSigningIn}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 <span>Ganti Akun Google</span>
@@ -564,6 +649,15 @@ export function AdminPage({
                 <span>Kembali ke Toko</span>
               </button>
             </div>
+            {authError && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-error-container text-on-error-container text-xs text-left leading-relaxed flex items-start gap-2"
+              >
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{authError}</span>
+              </div>
+            )}
           </div>
         ) : (
           /* Verified Admin Dashboard */
@@ -611,13 +705,19 @@ export function AdminPage({
               </div>
             </div>
 
-            {errorMsg && (
+            {(errorMsg || menuSyncError) && (
               <div
                 role="alert"
                 className="p-4 rounded-xl bg-error-container text-on-error-container text-sm flex items-center gap-2"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{errorMsg}</span>
+                <span>
+                  {errorMsg ||
+                    formatAdminActionError(
+                      menuSyncError,
+                      'Gagal memuat katalog menu dari database.'
+                    )}
+                </span>
               </div>
             )}
 

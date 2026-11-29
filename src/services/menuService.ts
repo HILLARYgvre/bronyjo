@@ -201,7 +201,7 @@ export function subscribeToMenuItems(
 
 export async function ensureInitialMenuSeeded(user: User): Promise<boolean> {
   if (!isAuthorizedAdminUser(user)) {
-    throw new Error('Akses ditolak: akun Gmail belum terdaftar sebagai admin.');
+    throw new Error('Akses ditolak: akun Google belum terdaftar sebagai admin.');
   }
 
   try {
@@ -233,7 +233,7 @@ export async function toggleMenuItemStock(
   user: User
 ): Promise<void> {
   if (!isAuthorizedAdminUser(user)) {
-    throw new Error('Akses ditolak: akun Gmail belum terdaftar sebagai admin.');
+    throw new Error('Akses ditolak: akun Google belum terdaftar sebagai admin.');
   }
 
   const path = `${MENU_COLLECTION}/${item.id}`;
@@ -254,7 +254,7 @@ export async function updateMenuItemDetails(
   user: User
 ): Promise<void> {
   if (!isAuthorizedAdminUser(user)) {
-    throw new Error('Akses ditolak: akun Gmail belum terdaftar sebagai admin.');
+    throw new Error('Akses ditolak: akun Google belum terdaftar sebagai admin.');
   }
 
   const sanitized = sanitizeMenuPayload(input);
@@ -277,7 +277,7 @@ export async function createMenuItem(
   user: User
 ): Promise<string> {
   if (!isAuthorizedAdminUser(user)) {
-    throw new Error('Akses ditolak: akun Gmail belum terdaftar sebagai admin.');
+    throw new Error('Akses ditolak: akun Google belum terdaftar sebagai admin.');
   }
 
   const sanitized = sanitizeMenuPayload(input);
@@ -302,7 +302,7 @@ export async function createMenuItem(
 
 export async function deleteMenuItem(itemId: string, user: User): Promise<void> {
   if (!isAuthorizedAdminUser(user)) {
-    throw new Error('Akses ditolak: akun Gmail belum terdaftar sebagai admin.');
+    throw new Error('Akses ditolak: akun Google belum terdaftar sebagai admin.');
   }
 
   const path = `${MENU_COLLECTION}/${itemId}`;

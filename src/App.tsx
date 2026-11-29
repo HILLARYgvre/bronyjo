@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
+import { FirebaseError } from 'firebase/app';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   User,
 } from 'firebase/auth';
@@ -10,8 +13,9 @@ import { CheckCircle2 } from 'lucide-react';
 import { MENU_ITEMS, MenuItem } from './data/bronyjoData';
 import {
   auth,
-  googleProvider,
+  createGoogleProvider,
   isAuthorizedAdminUser,
+  REGISTERED_ADMIN_EMAIL,
 } from './firebase';
 import {
   ensureInitialMenuSeeded,
@@ -37,7 +41,8 @@ export type PageView = 'storefront' | 'admin';
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageView>(() => {
     if (typeof window === 'undefined') return 'storefront';
-    return window.location.pathname === '/admin' ? 'admin' : 'storefront';
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    return cleanPath === '/admin' ? 'admin' : 'storefront';
   });
 
   const { scrollToElement } = useGsapScrollAnimations(
@@ -56,8 +61,11 @@ export default function App() {
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>(MENU_ITEMS);
   const [isDatabaseSynced, setIsDatabaseSynced] = useState(false);
+  const [menuSyncError, setMenuSyncError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [authSigningIn, setAuthSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const [cart, setCart] = useState<Record<string, number>>({});
   const [showOrderBreakdown, setShowOrderBreakdown] = useState(false);
@@ -78,8 +86,9 @@ export default function App() {
 
   useEffect(() => {
     const handlePopState = () => {
+      const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
       const nextPage: PageView =
-        window.location.pathname === '/admin' ? 'admin' : 'storefront';
+        cleanPath === '/admin' ? 'admin' : 'storefront';
       setCurrentPage(nextPage);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
@@ -102,12 +111,98 @@ export default function App() {
     }
   }, [theme]);
 
+  const formatGoogleAuthError = (
+    err: unknown
+  ): { code: string | null; message: string } => {
+    const code =
+      err instanceof FirebaseError
+        ? err.code
+        : typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : null;
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
+    switch (code) {
+      case 'auth/unauthorized-domain':
+        return {
+          code,
+          message: `Domain "${host}" belum didaftarkan di Firebase Console → Authentication → Settings → Authorized domains.`,
+        };
+      case 'auth/popup-blocked':
+        return {
+          code,
+          message:
+            'Pop-up login Google diblokir browser. Gunakan tombol login halaman penuh di bawah.',
+        };
+      case 'auth/popup-closed-by-user':
+        return {
+          code,
+          message: 'Jendela login Google ditutup sebelum proses masuk selesai.',
+        };
+      case 'auth/cancelled-popup-request':
+        return {
+          code,
+          message:
+            'Permintaan login dibatalkan karena ada jendela login lain yang masih terbuka.',
+        };
+      case 'auth/operation-not-allowed':
+        return {
+          code,
+          message:
+            'Login Google belum diaktifkan di Firebase Console → Authentication → Sign-in method.',
+        };
+      case 'auth/network-request-failed':
+        return {
+          code,
+          message:
+            'Gagal terhubung ke layanan Google. Periksa koneksi internet Anda.',
+        };
+      default: {
+        const rawMsg = err instanceof Error ? err.message : String(err);
+        return {
+          code,
+          message: code
+            ? `Gagal masuk dengan Google (${code}).`
+            : `Gagal masuk dengan Google: ${rawMsg}`,
+        };
+      }
+    }
+  };
+
   useEffect(() => {
+    let active = true;
+
+    void getRedirectResult(auth)
+      .then(async (result) => {
+        if (!active || !result?.user) return;
+        setAuthError(null);
+        if (isAuthorizedAdminUser(result.user)) {
+          triggerToast('Login admin Google berhasil.');
+          try {
+            await ensureInitialMenuSeeded(result.user);
+          } catch (seedErr) {
+            console.error('Initial menu seed error after redirect:', seedErr);
+          }
+        } else {
+          const email = result.user.email || 'akun ini';
+          setAuthError(
+            `Akses ditolak: ${email} tidak diizinkan sebagai admin BRONY.JO.`
+          );
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error('Google Redirect Sign-In failed:', err);
+        const formatted = formatGoogleAuthError(err);
+        setAuthError(formatted.message);
+      });
+
     const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
+      if (!active) return;
       setUser(currentUser);
       setAuthLoading(false);
-
-      if (isAuthorizedAdminUser(currentUser) && currentUser) {
+      if (currentUser && isAuthorizedAdminUser(currentUser)) {
+        setAuthError(null);
         try {
           await ensureInitialMenuSeeded(currentUser);
         } catch (err) {
@@ -116,7 +211,10 @@ export default function App() {
       }
     });
 
-    return () => unsubscribeAuth();
+    return () => {
+      active = false;
+      unsubscribeAuth();
+    };
   }, []);
 
   useEffect(() => {
@@ -124,8 +222,8 @@ export default function App() {
       (items, fromDb) => {
         setMenuItems(items);
         setIsDatabaseSynced(fromDb);
+        setMenuSyncError(null);
 
-        // Automatically remove items from cart if admin marks them out of stock
         setCart((prev) => {
           let changed = false;
           const next: Record<string, number> = {};
@@ -142,6 +240,7 @@ export default function App() {
       },
       (error) => {
         console.error('Menu subscription error:', error.message);
+        setMenuSyncError(error.message);
       }
     );
 
@@ -156,25 +255,98 @@ export default function App() {
     setToastText(message);
     window.setTimeout(() => {
       setToastText((prev) => (prev === message ? null : prev));
-    }, 2400);
+    }, 2600);
   };
 
-  const handleSignInGoogle = async () => {
+  const validateTypedEmailHint = (emailHint?: string): string | null => {
+    const trimmed = emailHint?.trim().toLowerCase() || '';
+    if (!trimmed) return '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setAuthError('Format alamat email Google tidak valid.');
+      return null;
+    }
+    if (trimmed === 'cyhguin@gmai.com') {
+      const msg =
+        'Penulisan domain kurang huruf "l": gunakan "cyhguin@gmail.com".';
+      setAuthError(msg);
+      triggerToast(msg);
+      return null;
+    }
+    if (trimmed !== REGISTERED_ADMIN_EMAIL) {
+      const msg = `Akses ditolak: email "${trimmed}" bukan akun admin yang diizinkan.`;
+      setAuthError(msg);
+      triggerToast(msg);
+      return null;
+    }
+    return trimmed;
+  };
+
+  const handleSignInGoogle = async (emailHint?: string) => {
+    setAuthError(null);
+    const validatedHint = validateTypedEmailHint(emailHint);
+    if (validatedHint === null) return;
+
+    setAuthSigningIn(true);
+    const provider = createGoogleProvider(validatedHint || undefined);
+
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, provider);
       if (isAuthorizedAdminUser(result.user)) {
-        await ensureInitialMenuSeeded(result.user);
-        triggerToast('Verifikasi Gmail admin berhasil.');
+        triggerToast('Login admin Google berhasil.');
+        try {
+          await ensureInitialMenuSeeded(result.user);
+        } catch (seedErr) {
+          console.error('Initial menu seed error after sign-in:', seedErr);
+        }
+      } else {
+        const email = result.user.email || 'akun ini';
+        const msg = `Akses ditolak: ${email} bukan admin terdaftar.`;
+        setAuthError(msg);
+        triggerToast(msg);
       }
     } catch (err) {
       console.error('Google Sign-In failed:', err);
-      triggerToast('Gagal masuk dengan akun Google. Silakan coba lagi.');
+      const formatted = formatGoogleAuthError(err);
+      if (formatted.code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, provider);
+          return;
+        } catch (redirectErr) {
+          const redirectFormatted = formatGoogleAuthError(redirectErr);
+          setAuthError(redirectFormatted.message);
+          triggerToast(redirectFormatted.message);
+          return;
+        }
+      }
+      setAuthError(formatted.message);
+      triggerToast(formatted.message);
+    } finally {
+      setAuthSigningIn(false);
+    }
+  };
+
+  const handleSignInGoogleRedirect = async (emailHint?: string) => {
+    setAuthError(null);
+    const validatedHint = validateTypedEmailHint(emailHint);
+    if (validatedHint === null) return;
+
+    setAuthSigningIn(true);
+    const provider = createGoogleProvider(validatedHint || undefined);
+    try {
+      await signInWithRedirect(auth, provider);
+    } catch (err) {
+      console.error('Google Redirect Sign-In failed:', err);
+      const formatted = formatGoogleAuthError(err);
+      setAuthError(formatted.message);
+      triggerToast(formatted.message);
+      setAuthSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
     try {
       await signOut(auth);
+      setAuthError(null);
       triggerToast('Anda telah keluar dari sesi admin.');
     } catch (err) {
       console.error('Sign out failed:', err);
@@ -243,10 +415,14 @@ export default function App() {
             onBackToStore={() => navigateToPage('storefront')}
             user={user}
             authLoading={authLoading}
+            authSigningIn={authSigningIn}
+            authError={authError}
             isAuthorizedAdmin={isAdminSignedIn}
             menuItems={menuItems}
             isDatabaseSynced={isDatabaseSynced}
+            menuSyncError={menuSyncError}
             onSignInGoogle={handleSignInGoogle}
+            onSignInGoogleRedirect={handleSignInGoogleRedirect}
             onSignOut={handleSignOut}
             onNotify={triggerToast}
             theme={theme}

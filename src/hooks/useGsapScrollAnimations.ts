@@ -188,12 +188,22 @@ export function useGsapScrollAnimations(enabled = true) {
       });
     });
 
-    // Ensure ScrollTrigger positions match final layout
+    // Ensure ScrollTrigger positions match final layout & loaded fonts
     const refreshTimer = window.setTimeout(() => {
       ScrollTrigger.refresh();
     }, 150);
 
+    let cancelled = false;
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) {
+          ScrollTrigger.refresh();
+        }
+      });
+    }
+
     return () => {
+      cancelled = true;
       window.clearTimeout(refreshTimer);
       document.removeEventListener('click', handleAnchorClick);
       ctx.revert();
